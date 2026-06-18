@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mayorista-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+  catalogo:
+    build: ./catalogo
+    container_name: catalogo
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=db_productos_mayorista
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - mysql-db
+
+  pedidos:
+    build: ./pedidos
+    container_name: pedidos
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=db_pedidos_mayorista
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - url.catalogo=http://catalogo:8081/api/v1/catalogo
+      - url.inventario=http://inventario:8084/api/v1/inventario
+    depends_on:
+      - mysql-db
+      - catalogo
+
+  logistica:
+    build: ./logistica
+    container_name: logistica
+    ports:
+      - "8086:8086"
+    environment:
+      - PORT=8086
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=db_logistica_mayorista
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - mysql-db
+
+  descuento:
+    build: ./descuento
+    container_name: descuento
+    ports:
+      - "8089:8089"
+    environment:
+      - PORT=8089
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=db_descuentos_mayorista
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - mysql-db
+
+volumes:
+  mysql_data:
