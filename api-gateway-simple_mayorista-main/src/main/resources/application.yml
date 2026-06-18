@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: catalogo-service
+          uri: http://host.docker.internal:8081
+          predicates:
+            - Path=/api/v1/catalogo/**
+
+        - id: pedidos-service
+          uri: http://host.docker.internal:8082
+          predicates:
+            - Path=/api/v1/pedidos/**
+
+        - id: logistica-service
+          uri: http://host.docker.internal:8086
+          predicates:
+            - Path=/api/v1/logistica/**
+
+        - id: descuento-service
+          uri: http://host.docker.internal:8089
+          predicates:
+            - Path=/api/v1/descuento/**
+
+server:
+  port: 8222
+
+logging:
+  level:
+    "[org.springframework.cloud.gateway]": INFO
